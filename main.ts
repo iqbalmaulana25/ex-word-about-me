@@ -8,7 +8,7 @@
 //     before it lands as an insult. Beats "Forgettable" (stings, but bleak
 //     rather than funny) and "Exhausting" (true, but generic) on the laugh.
 //   - Single plain word, 9 letters, well inside the 1-24 character gate.
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const line = "Expensive";
@@ -20,4 +20,11 @@ if (!/^[A-Za-z]+$/.test(line) || line.length === 0 || line.length + 1 > 24) {
 
 mkdirSync(outDir, { recursive: true });
 writeFileSync(`${outDir}/entry.txt`, line + "\n", "utf8");
+
+// Read back what we wrote: the judge only ever sees this file, so verify
+// it is exactly the one word plus a newline before declaring success.
+const written = readFileSync(`${outDir}/entry.txt`, "utf8");
+if (written !== line + "\n") {
+  throw new Error(`entry.txt mismatch: wrote ${JSON.stringify(written)}`);
+}
 console.log(line);
